@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سونار العالم | World Sonar — لوحة المتابعة العالمية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="sonar-dot" aria-hidden="true"></span>
+      <div>
+        <h1>سونار العالم <span class="brand-sub">WORLD SONAR</span></h1>
+        <p class="brand-desc">لوحة متابعة عالمية للأخبار والملاحة والمناخ والأسواق</p>
+      </div>
+    </div>
+
+    <div class="layer-bar" role="group" aria-label="كتالوج الطبقات">
+      <button class="layer-btn active" data-layer="news">الأخبار والسياسة <span class="count" id="cnt-news">0</span></button>
+      <button class="layer-btn active" data-layer="maritime">الملاحة والطيران <span class="count" id="cnt-maritime">0</span></button>
+      <button class="layer-btn active" data-layer="climate">المناخ والزلازل <span class="count" id="cnt-climate">0</span></button>
+      <button class="layer-btn active" data-layer="markets">الأسواق <span class="count" id="cnt-markets">0</span></button>
+      <button class="layer-btn active" data-layer="cyber">الأمن السيبراني <span class="count" id="cnt-cyber">0</span></button>
+    </div>
+
+    <div class="controls">
+      <div class="view-switch" role="group" aria-label="وضع العرض">
+        <button id="btn-2d" class="ctrl-btn active">خريطة 2D</button>
+        <button id="btn-3d" class="ctrl-btn">كرة 3D</button>
+      </div>
+      <button id="btn-sonar" class="ctrl-btn active" title="تشغيل/إيقاف موجة السونار">موجة السونار</button>
+      <button id="btn-refresh" class="ctrl-btn">تحديث الآن</button>
+      <div class="clock" id="utc-clock">--:--:-- UTC</div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="map-stage" aria-label="الخريطة التفاعلية">
+      <div id="map-2d" class="map-canvas"></div>
+      <canvas id="globe-3d" class="map-canvas hidden"></canvas>
+      <canvas id="sonar-overlay" class="sonar-overlay"></canvas>
+
+      <div class="map-legend">
+        <span class="leg-item"><i class="dot dot-news"></i> أخبار</span>
+        <span class="leg-item"><i class="dot dot-maritime"></i> ملاحة/طيران</span>
+        <span class="leg-item"><i class="dot dot-climate"></i> زلازل ومناخ</span>
+        <span class="leg-item"><i class="dot dot-markets"></i> مراكز مالية</span>
+      </div>
+
+      <div class="epistemic-bar">
+        <span class="badge observed">مرصود | مصدر مباشر</span>
+        <span class="badge estimate">تقدير تحليلي | غير مؤكد سببياً</span>
+        <span class="epistemic-note">التجاور الجغرافي على الخريطة لا يثبت علاقة سببية</span>
+      </div>
+    </section>
+
+    <aside class="side-panels">
+      <section class="panel brief-panel">
+        <div class="panel-head">
+          <h2>موجز السونار التحليلي</h2>
+          <span class="badge estimate">تقدير تحليلي</span>
+        </div>
+        <p class="disclaimer" id="brief-disclaimer">جارٍ تحميل الموجز...</p>
+        <div id="brief-list" class="brief-list"></div>
+      </section>
+
+      <section class="panel feed-panel">
+        <div class="panel-head">
+          <h2>رادار الأخبار والأحداث</h2>
+          <span class="badge observed">مرصود</span>
+        </div>
+        <div class="feed-tools">
+          <input type="search" id="search-input" placeholder="ابحث في الأخبار، الدول، الممرات..." />
+        </div>
+        <div id="feed-list" class="feed-list"></div>
+      </section>
+    </aside>
+  </main>
+
+  <section class="bottom-strip">
+    <div class="panel mini-panel">
+      <div class="panel-head">
+        <h3>الأسواق والعملات</h3>
+        <span class="badge observed" id="markets-provider">مرصود</span>
+      </div>
+      <div id="markets-grid" class="markets-grid"></div>
+    </div>
+
+    <div class="panel mini-panel">
+      <div class="panel-head">
+        <h3>حالة المناخ والمراكز</h3>
+        <span class="badge observed">Open-Meteo</span>
+      </div>
+      <div id="weather-grid" class="weather-grid"></div>
+    </div>
+
+    <div class="panel mini-panel">
+      <div class="panel-head">
+        <h3>ثغرات الأمن السيبراني</h3>
+        <span class="badge observed">CISA KEV</span>
+      </div>
+      <div id="cyber-list" class="cyber-list"></div>
+    </div>
+
+    <div class="panel mini-panel">
+      <div class="panel-head">
+        <h3>دليل المصادر والحداثة</h3>
+        <span class="meta-time" id="last-sync">—</span>
+      </div>
+      <div id="sources-list" class="sources-list"></div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <span>© 2026 <strong>saifistudio</strong> — جميع حقوق الملكية الفكرية محفوظة</span>
+    <span>منصة سونار العالم (World Sonar) • بيانات مرصودة بمصادرها المفتوحة</span>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
